@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dota 2 — герои и матчи</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0d1019;--box:#151a27;--edge:#293043;--main:#f1f5ff;--sub:#a3adc4;--blue:#a99bff;--r:#4ce2bb;--d:#ff856f}
+body{margin:0;background:var(--bg);color:var(--main);font:14px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1280px;padding:28px 40px 32px;margin:auto}h1,h2,h3,p{margin:0}h1{font-size:31px;letter-spacing:-1px;font-weight:680}h2{font-size:19px;letter-spacing:-.35px}h3{font-size:15px}
+small,.sub{font-size:13px;color:var(--sub)}.row,.brand,header,.split{display:flex;align-items:center;gap:12px}
+header,.split{justify-content:space-between}header{margin:0 0 21px}
+.logo{width:44px;height:44px;flex:none}a{color:var(--blue);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit;background:#1c2232;border:1px solid #333c50;border-radius:8px;padding:8px 12px}
+button,select{cursor:pointer}button:hover,select:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid #c0b5ff;outline-offset:2px}
+.panel{background:var(--box);border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+.summary{display:grid;grid-template-columns:1fr 1fr 2fr;gap:0;margin-bottom:20px;padding:20px 0}
+.summary>div{padding:0 26px}.summary>div+div{border-left:1px solid var(--edge)}
+.num{font-size:32px;font-weight:650;line-height:1.1;margin-top:5px;letter-spacing:-.7px}
+.meter{background:var(--d);height:8px;border-radius:4px;overflow:hidden;margin:11px 0 6px}.meter b{display:block;background:var(--r);height:100%;border-right:3px solid var(--box)}
+.green{color:var(--r)}.red{color:var(--d)}.purple{color:var(--blue)}.strong{font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1.67fr) minmax(335px,1fr);gap:18px;align-items:start}
+.pad{padding:18px 21px}.tabs{border-radius:9px;padding:3px;background:#0d111d;display:flex}
+.tabs button{border:0;background:transparent;color:var(--sub);font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px}
+.tabs .active{color:white;background:#383954;box-shadow:0 1px 3px #070812}
+.controls{margin-top:15px;display:flex;gap:10px}
+input{min-width:0;flex:1;background:#101522}input::placeholder{color:#929fb6}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:10px 12px;border-bottom:1px solid #252c3b}
+th{background:#101420;font-size:12px;font-weight:500;color:var(--sub);padding-top:9px;padding-bottom:9px}
+th:first-child,td:first-child{padding-left:20px;text-align:left}th:last-child,td:last-child{padding-right:21px}
+td:first-child{font-weight:600}.rank{display:inline-block;width:32px;color:#98a2bc;font-weight:400;font-size:12px}
+td button{background:none;padding:0;border:0;text-align:left;font-weight:600}
+tbody tr{cursor:pointer}tbody tr:hover{background:#1e2639}tr.chosen{background:#282843;box-shadow:inset 3px 0 var(--blue)}
+.rate{display:flex;align-items:center;gap:9px;justify-content:flex-end;min-width:95px}
+.bar{height:5px;background:#343c51;min-width:38px;width:55%;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:5px}
+.rate span{min-width:50px}.pages{padding:12px 20px}.pages button{padding:3px 13px}
+.detail{position:relative;background:linear-gradient(111deg,#232843,#191d31);padding:21px}
+.cap{text-transform:uppercase;letter-spacing:1.6px;font-size:11px;font-weight:700;color:#c4bcff}
+#selected{font-size:26px;margin:3px 0 5px;max-width:80%}
+#sigil{position:absolute;width:118px;height:118px;top:-6px;right:-17px;opacity:.45;pointer-events:none}
+.kpis{margin-top:17px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.kpis b{display:block;font-size:20px}
+.compare{margin:12px 0;display:grid;grid-template-columns:67px 1fr 58px;gap:9px;align-items:center}
+.compare .bar{width:100%;height:9px}.compare b{text-align:right;font-weight:600}
+.divider{border-top:1px solid var(--edge);margin:20px 0 15px}.partner{margin:14px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.partner b{font-size:14px}.partner small{display:block}.partner button{padding:0;border:none;background:none;text-align:left}
+.partner button:hover{color:var(--blue)}.partner .bar{width:24%;margin-left:auto}
+.note{padding:14px 17px;background:#101520;border-radius:10px;color:#b7c3da;font-size:13px}
+#order{font-size:13px;padding:6px}.foot{margin-top:18px;color:var(--sub);line-height:1.7;font-size:13px}
+summary{cursor:pointer;color:#c5cde0;font-weight:600}details p{max-width:960px;margin:8px 0}
+@media(max-width:950px){main{padding:20px}.layout{grid-template-columns:1fr}.summary>div{padding:0 16px}#sigil{right:5px}}
+@media(max-width:620px){main{padding:15px 10px}header{align-items:start;flex-wrap:wrap}h1{font-size:23px}.logo{width:33px;height:33px}.summary{grid-template-columns:1fr 1fr;row-gap:16px}.summary>div:last-child{grid-column:1/-1;border:none}.num{font-size:25px}.pad{padding:14px}.controls,.pad>.split{flex-wrap:wrap}.controls input{flex-basis:100%}.controls select{width:100%}.bar,.rank,.pickcol{display:none}.compare .bar{display:block}.rate{min-width:0}td,th{font-size:12px;padding:9px 5px}td:first-child,th:first-child{padding-left:11px}td:last-child,th:last-child{padding-right:11px}.tabs button{padding:5px 8px}h2{font-size:17px}.kpis b{font-size:18px}}
+@media(max-width:420px){td:first-child button{max-width:100px;white-space:normal}th,td{padding-left:3px;padding-right:3px}th{font-size:11px}.kpis b{font-size:16px}.tabs button{padding:5px 6px}td:first-child,th:first-child{padding-left:7px}td:last-child,th:last-child{padding-right:7px}}
+</style>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 48 48" class="logo" aria-hidden="true"><path d="M24 2 46 24 24 46 2 24Z" fill="#292943" stroke="#ae9fff" stroke-width="2"/><path fill="#a99bff" d="M10 24 24 10 38 24 32 24 24 16 16 24Z"/><path fill="#4ce2bb" d="M14 28H20L24 32 28 28H34L24 38Z"/><circle cx="24" cy="24" r="3" fill="white"/></svg>
+<div><h1>Герои Dota 2</h1><div class="sub">Архив UCI &nbsp; / &nbsp; 13 августа 2016 &nbsp; / &nbsp; 2 часа наблюдений</div></div></div>
+<button id="download">↓ &nbsp; Скачать CSV</button>
+</header>
+<div class="panel summary">
+<div><small>Всего матчей</small><div id="games" class="num"></div></div>
+<div><small>Героев в игре</small><div id="heroes" class="num"></div></div>
+<div><div class="split strong"><span class="green" id="rad"></span><span class="red" id="dire"></span></div><div class="meter"><b id="balance"></b></div><div class="split sub"><span id="rc"></span><span id="dc"></span></div></div>
+</div>
+<div class="layout">
+<section class="panel">
+<div class="pad"><div class="split">
+<h2>Статистика героев</h2><div class="tabs" aria-label="Сторона"><button data-side="All" class="active">Все</button><button data-side="Radiant">Radiant</button><button data-side="Dire">Dire</button></div></div>
+<div class="controls">
+<input type="search" id="search" placeholder="Найти героя" aria-label="Поиск героя" autocomplete="off">
+<select id="sort" aria-label="Сортировка"><option value="n">Чаще выбирали</option><option value="rate">Выше доля побед</option><option value="w">Больше побед</option><option value="low">Ниже доля побед</option></select>
+</div></div>
+<table><thead><tr><th>Герой</th><th>Матчи</th><th class="pickcol">Выбор</th><th>Победы</th><th>Доля побед</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="pages split"><small id="count" aria-live="polite"></small><div class="row"><button id="prev" aria-label="Назад">←</button><button id="next" aria-label="Далее">→</button></div></div>
+</section>
+<section class="panel" id="card">
+<div class="detail">
+<svg id="sigil" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#8078d6"><path d="M60 5 115 60 60 115 5 60Z M60 17 103 60 60 103 17 60Z M60 29 91 60 60 91 29 60Z" stroke-width="2"/><circle cx="60" cy="60" r="37"/><path d="M60 0V120M0 60H120"/></g><path d="M60 30 66 54 88 60 66 66 60 90 54 66 32 60 54 54Z" fill="#aea9ff"/></svg>
+<div class="cap" id="sideLabel"></div><h2 id="selected"></h2><div class="kpis" id="kpi"></div>
+</div>
+<div class="pad">
+<h3>Доля побед по сторонам</h3><div id="sides"></div>
+<div class="divider"></div>
+<div class="split"><h3>Союзники</h3><select id="order" aria-label="Сортировка союзников"><option value="n">Чаще вместе</option><option value="rate">Чаще побеждали</option></select></div>
+<small>От 100 совместных матчей · топ-5</small>
+<div id="pairs"></div>
+<div class="note" id="insight"></div>
+</div>
+</section>
+</div>
+<div class="foot"><details><summary>Как читать результат и откуда данные</summary>
+<p>Выберите строку, чтобы посмотреть героя и его союзников. Фильтр стороны меняет таблицу, карточку и пары. Сравнение сторон и верхние показатели всегда относятся ко всей выборке. CSV содержит все строки текущего фильтра.</p>
+<p>Выбор — доля всех матчей, в которых героя взяли за выбранную сторону. Доля побед — число побед, делённое на число игр героя или пары. У пары указаны только игры в одной команде. На маленьких выборках разница в несколько побед сильно меняет процент.</p>
+<p>Все матчи прошли за два часа в 2016 году. Статистика описывает эту выборку. Она не учитывает уровень игроков и не показывает силу героев в нынешнем патче.</p>
+<p>Stephen Tridgell, <a href="https://doi.org/10.24432/C5W593">Dota2 Games Results</a>, UCI, 2016 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Расчёты и группировка по героям выполнены на Python.</p></details></div>
+</main>
+<script>
+const data=/*__STATS__*/null;
+const $=id=>document.getElementById(id);
+const int=x=>x.toLocaleString('ru-RU');
+const pct=x=>x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+const R=data.sides.Radiant,D=data.sides.Dire,N=data.matches;
+$('games').textContent=int(N);$('heroes').textContent=data.heroes.length;
+$('rad').textContent='Radiant  ·  '+pct(100*R.victories/N);
+$('dire').textContent='Dire  ·  '+pct(100*D.victories/N);
+$('balance').style.width=100*R.victories/N+'%';
+$('rc').textContent=int(R.victories)+' побед';$('dc').textContent=int(D.victories)+' побед';
+let side='All',page=0,chosen=-1,shown=[],total=12;
+function stats(i,j=i,s=side){
+ const teams=s==='All'?[R,D]:[data.sides[s]];
+ const sum=key=>teams.reduce((a,b)=>a+b[key][i][j],0);
+ const n=sum('picks'),w=sum('wins');
+ return {i,name:data.heroes[i],n,w,rate:n?100*w/n:0,pick:100*n/N};
+}
+function compare(key){
+ return (a,b)=>(key==='low'?a.rate-b.rate:b[key]-a[key])||b.n-a.n||a.i-b.i;
+}
+function bar(value,color='var(--blue)'){
+ return '<div class="bar"><i style="width:'+value+'%;background:'+color+'"></i></div>';
+}
+function detail(){
+ const a=stats(chosen);
+ $('selected').textContent=a.name;
+ $('sideLabel').textContent=side==='All'?'Обе стороны':side;
+ $('kpi').innerHTML=[['Матчи',int(a.n)],['Победы',int(a.w)],['Доля побед',a.n?pct(a.rate):'—']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
+ $('sides').innerHTML=['Radiant','Dire'].map((s,i)=>{
+   const t=stats(chosen,chosen,s);
+   return '<div class="compare" title="'+int(t.n)+' матчей"><span>'+s+'</span>'+bar(t.rate,i?'var(--d)':'var(--r)')+'<b>'+(t.n?pct(t.rate):'—')+'</b></div>';
+ }).join('');
+ const pairs=data.heroes.map((_,i)=>stats(i,chosen)).filter(t=>t.i!==chosen&&t.n>=100).sort(compare($('order').value)).slice(0,5);
+ $('pairs').replaceChildren();
+ for(const b of pairs){
+   const el=document.createElement('div');el.className='partner';
+   el.innerHTML='<button><b></b><small></small></button>'+bar(b.rate)+'<b>'+pct(b.rate)+'</b>';
+   el.querySelector('b').textContent=b.name;
+   el.querySelector('small').textContent=int(b.w)+' побед / '+int(b.n)+' игр';
+   el.querySelector('button').onclick=()=>{$('search').value=b.name;chosen=b.i;page=0;render()};
+   $('pairs').append(el);
+ }
+ const r=stats(chosen,chosen,'Radiant'),d=stats(chosen,chosen,'Dire');
+ const gap=Math.abs(r.rate-d.rate);
+ $('insight').textContent=(!r.n||!d.n)?'Для сравнения нужны игры на обеих сторонах.':gap<0.005?'Доли побед на обеих сторонах одинаковы.':a.name+' чаще побеждает за '+(r.rate>d.rate?'Radiant':'Dire')+'. Разница — '+gap.toFixed(2).replace('.',',')+' п. п. в этой выборке.';
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase();
+ shown=data.heroes.map((_,i)=>stats(i)).filter(t=>t.n&&t.name.toLowerCase().includes(q)).sort(compare($('sort').value));
+ const start=page*total,rows=shown.slice(start,start+total);
+ if(rows.length&&!rows.some(t=>t.i===chosen))chosen=rows[0].i;
+ for(const b of document.querySelectorAll('[data-side]')){
+  b.classList.toggle('active',side===b.dataset.side);b.setAttribute('aria-pressed',side===b.dataset.side);
+ }
+ $('rows').replaceChildren();
+ rows.forEach((a,j)=>{
+   const tr=document.createElement('tr');if(chosen===a.i)tr.className='chosen';
+   tr.innerHTML='<td><span class="rank">'+(start+j+1)+'</span><button></button></td><td>'+int(a.n)+'</td><td class="pickcol sub">'+pct(a.pick)+'</td><td>'+int(a.w)+'</td><td><div class="rate">'+bar(a.rate)+'<span>'+pct(a.rate)+'</span></div></td>';
+   tr.querySelector('button').textContent=a.name;
+   tr.onclick=()=>{chosen=a.i;for(const row of $('rows').children)row.classList.toggle('chosen',row===tr);detail();if(innerWidth<951)$('card').scrollIntoView({behavior:'smooth'})};
+   $('rows').append(tr);
+ });
+ $('count').textContent=rows.length?(start+1)+'–'+(start+rows.length)+' из '+shown.length:'Нет совпадений. Измените поиск.';
+ $('prev').disabled=!page;$('next').disabled=start+total>=shown.length;
+ $('card').hidden=!rows.length;$('download').disabled=!rows.length;
+ if(rows.length)detail();
+}
+for(const b of document.querySelectorAll('[data-side]'))b.onclick=()=>{side=b.dataset.side;page=0;render()};
+$('search').oninput=()=>{page=0;chosen=-1;render()};
+$('sort').onchange=()=>{page=0;chosen=-1;render()};
+$('order').onchange=detail;
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
+$('download').onclick=()=>{
+ const csv=['hero,side,games,wins,losses,pick_pct,win_pct',...shown.map(t=>[t.name,side,t.n,t.w,t.n-t.w,t.pick.toFixed(2),t.rate.toFixed(2)].join(','))];
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.download='dota-'+side+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+</script>
+</html>
