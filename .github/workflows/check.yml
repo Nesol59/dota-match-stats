@@ -1,0 +1,19 @@
+name: Check report
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "pandas>=2.2,<4" "numpy>=1.26,<3"
+      - run: python -m unittest -v
+      - run: python analyze.py --no-open
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dota-report
+          path: out/
